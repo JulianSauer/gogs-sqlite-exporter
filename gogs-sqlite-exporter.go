@@ -10,5 +10,6 @@ import (
 func main() {
 	defer database.Close()
 	api.RegisterPrometheusEndpoint()
+	api.RegisterHealthEndpoint()
 	logger.Fatal(http.ListenAndServe(":8080", nil))
 }

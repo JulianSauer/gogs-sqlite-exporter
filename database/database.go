@@ -51,6 +51,10 @@ func Close() error {
 	return db.Close()
 }
 
+func Check() error {
+	return db.Ping()
+}
+
 func CountRepositories() float64 {
 	return count("SELECT COUNT(*) FROM repository")
 }
