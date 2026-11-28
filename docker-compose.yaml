@@ -1,0 +1,9 @@
+services:
+  gogs-sqlite-exporter:
+    build: .
+    image: gogs-sqlite-exporter
+    container_name: gogs-sqlite-exporter
+    volumes:
+      - /path/to/gogs.db:/app/gogs.db:ro
+    ports:
+      - 8080:8080
