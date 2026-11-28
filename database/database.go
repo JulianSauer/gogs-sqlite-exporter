@@ -13,6 +13,12 @@ import (
 
 var db *sql.DB
 
+type RepositoryInfo struct {
+	Name     string
+	LastSync int64
+	Size     int64
+}
+
 func init() {
 	var err error
 	db, err = connect()
@@ -63,4 +69,39 @@ func count(query string) float64 {
 		slog.Error("", "message", err)
 	}
 	return count
+}
+
+func GetRepositoryInfo() []RepositoryInfo {
+	rows, err := db.Query(`
+		SELECT
+			r.name,
+			m.updated_unix,
+			r.size
+		FROM mirror m
+		JOIN repository r ON r.id = m.repo_id
+	`)
+	if err != nil {
+		slog.Error("failed to query repository info", "error", err)
+		return nil
+	}
+	defer rows.Close()
+
+	var repositories []RepositoryInfo
+
+	for rows.Next() {
+		var repository RepositoryInfo
+
+		if err := rows.Scan(&repository.Name, &repository.LastSync, &repository.Size); err != nil {
+			slog.Error("failed to scan repository info", "error", err)
+			return nil
+		}
+
+		repositories = append(repositories, repository)
+	}
+
+	if err := rows.Err(); err != nil {
+		slog.Error("failed to iterate repository info", "error", err)
+	}
+
+	return repositories
 }
